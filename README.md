@@ -51,7 +51,7 @@ sequenceDiagram
     Repo->>DB: COMMIT
     Repo-->>User: Right(savedInspection) (Optimistic UI)
 
-    Note over Engine,DB: On app boot: recoverStuckSyncing() resets 'syncing' -> 'pending'
+    Note over Engine,DB: On app boot - recoverStuckSyncing() resets 'syncing' to 'pending'
     Engine->>DB: claimNextBatch(limit, now) -> 'syncing'
     Engine->>API: POST/PUT/DELETE (Idempotency-Key: mutation.id)
     alt 2xx Success
@@ -61,7 +61,7 @@ sequenceDiagram
     else 409 Conflict
         Engine->>Engine: ConflictResolver.resolve() (Last-Write-Wins)
     else Permanent 4xx or retry_count >= maxRetries
-        Engine->>DB: markDeadLetter() (isolated; never blocks queue)
+        Engine->>DB: markDeadLetter() (isolated, never blocks queue)
     end
 ```
 
